@@ -52,6 +52,8 @@ The patches include a modified verison of Andrew de Quincey's OpenFrame backligh
 
 The OpenFrame 2's Wi-Fi card (BCM43225, `brcmsmac`) is set to send on one spatial stream while still receiving on two: its two-stream transmissions mostly fail, and the link stalls. `brcmsmac.tx_streams=2` on the kernel command line puts the driver's own behaviour back. The driver's notes about features it doesn't implement, and its associated/disassociated notices, are demoted from errors to debug messages so they no longer appear on screen during boot and shutdown.
 
+On a Sharp panel, which OpenBeak's firmware names in an SMBIOS OEM string (`Panel: Sharp`), the graphics driver starts with the colour correction the OpenFrame's interface makes for it (white warmer, greys less blue), so the console and the boot splash match the interface from the first modeset; the interface then sets the owner's own. The backlight driver keeps the level the firmware left rather than going to full as it loads, so a firmware that starts the panel dim keeps it dim until of-backlight sets the room's level.
+
 The backlight patch relies on `acpi_backlight=vendor` on the kernel command line (as openframe-linux sets it) to stop the gma500 driver registering a backlight of its own, which this panel can't use.
 
 Apply to the kernel source like this:

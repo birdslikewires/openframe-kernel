@@ -37,7 +37,7 @@
  obj-$(CONFIG_BACKLIGHT_PWM)		+= pwm_bl.o
 --- /dev/null
 +++ b/drivers/video/backlight/openframe_bl.c
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,205 @@
 +/*
 + *  Backlight Driver for Openframe devices
 + *
@@ -127,6 +127,23 @@
 +	return intensity;
 +}
 +
++/*
++ * The level the firmware left the backlight at, so the panel stays as it is until something
++ * sets it (of-backlight, fading to the room's level) rather than going to full here.
++ * BLC_PWM_CTL's top half is the PWM's cycle and its bottom half the time on (bit 0 aside),
++ * however the firmware set them (OpenBeak's at full, older OpenFrame 2 firmware dimmer).
++ * Full if it can't tell, or left it off.
++ */
++static int openframe_inherited_intensity(void)
++{
++	u32 v = readl(bl_baseptr);
++	u32 cycle = v >> 16, on = v & 0xfffe;
++
++	if (!cycle || !on)
++		return 32;
++	return clamp_t(int, DIV_ROUND_CLOSEST(on * 32, cycle), 1, 32);
++}
++
 +static struct backlight_ops openframe_ops = {
 +	.get_brightness = openframe_get_intensity,
 +	.update_status = openframe_set_intensity,
@@ -160,7 +177,7 @@
 +	props.max_brightness = 32;
 +	props.power = FB_BLANK_UNBLANK;
 +	props.type = BACKLIGHT_PLATFORM;
-+	props.brightness = 32;
++	props.brightness = openframe_inherited_intensity();
 +	openframe_backlight_device = backlight_device_register("openframe-bl",
 +							     &pdev->dev, NULL,
 +							     &openframe_ops, &props);
