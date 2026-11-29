@@ -1,0 +1,51 @@
+Package: linux-headers-6.18.65-openframe
+Source: linux-upstream
+Version: 6.18.65-4
+Architecture: i386
+Maintainer: OpenFrame Project <noreply@openbeak.net>
+Installed-Size: 53916
+Filename: pool/testing-6.18/linux-headers-6.18.65-openframe_6.18.65-4_i386.deb
+Size: 9173888
+MD5sum: 14dde41837c384e068e30639ce39d203
+SHA1: e933240974ac6f611a71737dd1940db64df0d195
+SHA256: 5b460842f400fe1f0fd6d46a860d1f93af7abc65e93274daabbe4877355ae832
+Section: kernel
+Priority: optional
+Homepage: https://www.kernel.org/
+Description: Linux kernel headers for 6.18.65-openframe on i386
+ This package provides kernel header files for 6.18.65-openframe on i386
+ .
+ This is useful for people who need to build external modules
+
+Package: linux-image-6.18.65-openframe
+Source: linux-upstream
+Version: 6.18.65-4
+Architecture: i386
+Maintainer: OpenFrame Project <noreply@openbeak.net>
+Installed-Size: 17801
+Filename: pool/testing-6.18/linux-image-6.18.65-openframe_6.18.65-4_i386.deb
+Size: 14088212
+MD5sum: 60638a4b1d6fb197679f70e724f69e75
+SHA1: 67a30f14eba4d5f233e4f8361f8f9e57aa8da94e
+SHA256: 2c230e30563f4240628b6336d08f58014f6a05e9646128521b11c382b00e1483
+Section: kernel
+Priority: optional
+Homepage: https://www.kernel.org/
+Description: Linux kernel, version 6.18.65-openframe
+ This package contains the Linux kernel, modules and corresponding other
+ files, version: 6.18.65-openframe.
+
+Package: linux-image-openframe-6.18
+Version: 6.18.65
+Architecture: i386
+Maintainer: OpenFrame Project <noreply@openbeak.net>
+Depends: linux-image-6.18.65-openframe
+Filename: pool/testing-6.18/linux-image-openframe-6.18_6.18.65_i386.deb
+Size: 784
+MD5sum: 981e60509e5bdcc72ab0993d3dfb00ef
+SHA1: f123e71373a493a6d8cbdf0a016ab492034b579b
+SHA256: fbc8b383755c10858fb081b67f89b1c29f0d8ef434b6084bf0a553bc4e87477f
+Description: OpenFrame kernel metapackage (6.18 series)
+ Tracks the latest OpenFrame Linux 6.18 kernel.
+ Install this package to receive kernel updates via apt upgrade.
+
