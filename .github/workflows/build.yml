@@ -66,9 +66,7 @@ jobs:
     env:
       KERNEL_VERSION: ${{ inputs.kernel_version }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
+      # git first: without it in the container, actions/checkout downloads the files through GitHub's API and makes no repository at all (no history, no commit, whatever fetch-depth says), as openframe-linux's build.yml says too
       - name: Install build dependencies
         run: |
           dpkg --add-architecture i386
@@ -76,6 +74,9 @@ jobs:
           apt-get install -y \
             curl git gnupg gh gcc libc6-dev gcc-i686-linux-gnu bc libssl-dev libssl-dev:i386 libelf-dev flex bison \
             debhelper dpkg-dev rsync libncurses-dev apt-utils kmod cpio lsb-release libdw-dev python3 zstd
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
       - name: Checkout apt repository
         uses: actions/checkout@v7
@@ -227,7 +228,7 @@ jobs:
           cat > "${K}/OPENFRAME-BUILD.txt" <<EOF
           Linux ${KERNEL_VERSION} for the OpenFrame, package ${KERNEL_VERSION}-${PKG_REVISION}: the source
           as it was built, upstream's with the patches, drivers and configuration (.config) of
-          https://github.com/birdslikewires/openframe-kernel at $(git rev-parse HEAD).
+          https://github.com/birdslikewires/openframe-kernel at ${GITHUB_SHA}.
           Built on Debian Trixie with:
             make ARCH=i386 CROSS_COMPILE=i686-linux-gnu- LOCALVERSION=-openframe \\
               KDEB_PKGVERSION=${KERNEL_VERSION}-${PKG_REVISION} bindeb-pkg
@@ -314,16 +315,16 @@ jobs:
     env:
       KERNEL_VERSION: ${{ inputs.kernel_version }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0    # the notes since the released kernel (scripts/news.sh)
-          fetch-tags: true  # and its release tag, where news/kernel.commits has no commit for it
-
+      # git first, as in the build job: without it there's no repository, and the notes (scripts/news.sh) came out empty
       - name: Install publishing tools
         run: |
           apt-get update
           apt-get install -y curl git gnupg gh dpkg-dev apt-utils
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0    # the notes since the released kernel (scripts/news.sh), and its release tag, where news/kernel.commits has no commit for it
 
       - name: Checkout apt repository
         uses: actions/checkout@v7
@@ -422,7 +423,7 @@ jobs:
           FROM=""
           # (|| true: with no kernel.commits yet awk fails, and as the last command here that would end the step, under sh -e)
           [ -z "$REL" ] || FROM=$(awk -v v="$REL" '$1 == v { c = $2 } END { print c }' apt-repo/news/kernel.commits 2>/dev/null || true)
-          [ -n "$FROM" ] || [ -z "$REL" ] || FROM=$(git rev-list -n 1 "v${REL%-*}" 2>/dev/null || true)
+          [ -n "$FROM" ] || [ -z "$REL" ] || FROM=$(git rev-list -n 1 "v${REL%-*}" || true)
           if [ -n "$FROM" ]; then bash scripts/news.sh "$FROM" "$COMMIT" "$V"; fi > "apt-repo/news/linux-image-${KERNEL_VERSION}-openframe.news"
           echo "$V $COMMIT" >> apt-repo/news/kernel.commits
           bash scripts/apt-suite.sh add "${KCOMPONENT}" packages/*.deb
