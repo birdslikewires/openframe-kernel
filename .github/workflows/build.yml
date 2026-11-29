@@ -419,7 +419,8 @@ jobs:
           for d in apt-repo/pool/"${KCOMPONENT}"/linux-image-[0-9]*.deb; do if [ -f "$d" ]; then REL=$(dpkg-deb -f "$d" Version); fi; done
           mkdir -p apt-repo/news
           FROM=""
-          [ -z "$REL" ] || FROM=$(awk -v v="$REL" '$1 == v { c = $2 } END { print c }' apt-repo/news/kernel.commits 2>/dev/null)
+          # (|| true: with no kernel.commits yet awk fails, and as the last command here that would end the step, under sh -e)
+          [ -z "$REL" ] || FROM=$(awk -v v="$REL" '$1 == v { c = $2 } END { print c }' apt-repo/news/kernel.commits 2>/dev/null || true)
           [ -n "$FROM" ] || [ -z "$REL" ] || FROM=$(git rev-list -n 1 "v${REL%-*}" 2>/dev/null || true)
           if [ -n "$FROM" ]; then bash scripts/news.sh "$FROM" "$COMMIT" "$V"; fi > "apt-repo/news/linux-image-${KERNEL_VERSION}-openframe.news"
           echo "$V $COMMIT" >> apt-repo/news/kernel.commits
