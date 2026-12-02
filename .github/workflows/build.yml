@@ -49,7 +49,7 @@ on:
 permissions:
   contents: write
   pages: write
-  issues: write   # the testing issue (scripts/testing-issue.sh)
+  issues: write   # the testing issue (ci/testing-issue.sh)
   actions: read   # an earlier test kernel's artifact (from_run)
 
 concurrency:
@@ -315,7 +315,7 @@ jobs:
     env:
       KERNEL_VERSION: ${{ inputs.kernel_version }}
     steps:
-      # git first, as in the build job: without it there's no repository, and the notes (scripts/news.sh) came out empty
+      # git first, as in the build job: without it there's no repository, and the notes (ci/news.sh) came out empty
       - name: Install publishing tools
         run: |
           apt-get update
@@ -324,7 +324,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0    # the notes since the released kernel (scripts/news.sh), and its release tag, where news/kernel.commits has no commit for it
+          fetch-depth: 0    # the notes since the released kernel (ci/news.sh), and its release tag, where news/kernel.commits has no commit for it
 
       - name: Checkout apt repository
         uses: actions/checkout@v7
@@ -402,7 +402,7 @@ jobs:
           FPR=$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^sec/ { s = 1; next } s && /^fpr/ { print $10; s = 0 }')
           [ "${FPR}" = 179C4F02E55F4096D690F3BFED801B683FCE8553 ] || { echo "Signing key ${FPR} is not the OpenFrame apt key"; exit 1; }
 
-      # The testing and released suites (scripts/apt-suite.sh), tested before they're used.
+      # The testing and released suites (ci/apt-suite.sh), tested before they're used.
       - name: Test the apt suites
         run: bash tests/test_apt_suite.sh
 
@@ -424,14 +424,14 @@ jobs:
           # (|| true: with no kernel.commits yet awk fails, and as the last command here that would end the step, under sh -e)
           [ -z "$REL" ] || FROM=$(awk -v v="$REL" '$1 == v { c = $2 } END { print c }' apt-repo/news/kernel.commits 2>/dev/null || true)
           [ -n "$FROM" ] || [ -z "$REL" ] || FROM=$(git rev-list -n 1 "v${REL%-*}" || true)
-          if [ -n "$FROM" ]; then bash scripts/news.sh "$FROM" "$COMMIT" "$V"; fi > "apt-repo/news/linux-image-${KERNEL_VERSION}-openframe.news"
+          if [ -n "$FROM" ]; then bash ci/news.sh "$FROM" "$COMMIT" "$V"; fi > "apt-repo/news/linux-image-${KERNEL_VERSION}-openframe.news"
           echo "$V $COMMIT" >> apt-repo/news/kernel.commits
-          bash scripts/apt-suite.sh add "${KCOMPONENT}" packages/*.deb
+          bash ci/apt-suite.sh add "${KCOMPONENT}" packages/*.deb
           # (an image's notes go with it: none kept for one in neither pool)
           for f in apt-repo/news/linux-image-[0-9]*-openframe.news; do
             ls apt-repo/pool/*/"$(basename "$f" .news)"_*.deb >/dev/null 2>&1 || rm -f "$f"
           done
-          bash scripts/apt-suite.sh listing
+          bash ci/apt-suite.sh listing
 
       - name: Push apt repository
         run: |
@@ -482,7 +482,7 @@ jobs:
             --field event_type=kernel-released \
             --field client_payload[kernel_version]="${KERNEL_VERSION}"
 
-      # The testing issue, as OpenBeak's other repositories have it (scripts/testing-issue.sh): what's waiting, the notes since the released kernel and what to check (scripts/testing-checks.md), assigned to Andy (vars.TESTING_ASSIGNEE, or andydvsn), which GitHub sends to the app and by email. "ok" as a reply releases the kernel and its image to every OpenFrame (promote.yml); "no" keeps them back. The comment says where the image is building, and links upstream's changes since the released kernel.
+      # The testing issue, as OpenBeak's other repositories have it (ci/testing-issue.sh): what's waiting, the notes since the released kernel and what to check (ci/testing-checks.md), assigned to Andy (vars.TESTING_ASSIGNEE, or andydvsn), which GitHub sends to the app and by email. "ok" as a reply releases the kernel and its image to every OpenFrame (promote.yml); "no" keeps them back. The comment says where the image is building, and links upstream's changes since the released kernel.
       - name: Update the testing issue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -504,4 +504,4 @@ jobs:
 
           What changed upstream since ${REL}: ${links}"
           fi
-          bash scripts/testing-issue.sh "$MSG"
+          bash ci/testing-issue.sh "$MSG"

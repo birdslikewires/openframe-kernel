@@ -1,5 +1,5 @@
 #!/bin/bash
-# test_apt_suite.sh: scripts/apt-suite.sh, kernel.openbeak.net's testing and released suites:
+# test_apt_suite.sh: ci/apt-suite.sh, kernel.openbeak.net's testing and released suites:
 # a new kernel goes to testing only (a test unit sees it, a released unit doesn't), promote
 # moves it to the released suite keeping one kernel there, and testing is left empty. With a
 # throwaway key, in a Debian Trixie container (Docker) unless it's root in one already:
@@ -36,7 +36,7 @@ deb() { # name version
 }
 mkdir -p /tmp/k
 deb linux-image-openframe-6.18 6.18.64; deb linux-image-6.18.64-openframe 6.18.64-6
-S=$HERE/scripts/apt-suite.sh
+S=$HERE/ci/apt-suite.sh
 bash $S add 6.18 /tmp/k/*.deb >/dev/null; bash $S promote 6.18 >/dev/null
 rm /tmp/k/*; deb linux-image-openframe-6.18 6.18.65; deb linux-image-6.18.65-openframe 6.18.65-1
 bash $S add 6.18 /tmp/k/*.deb >/dev/null && ok "6.18.65 to testing" || bad "6.18.65 to testing"
